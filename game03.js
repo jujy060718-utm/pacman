@@ -4,6 +4,7 @@ initKeys();
 
 const TILE_SIZE = 32;
 const PACMAN_SPEED = 2;
+const GHOST_SPEED = 2;
 
 //  GENERACIÓN DE SPRITE SHEET DESDE SVG 
 function svgToImage(svgString) {
@@ -85,13 +86,7 @@ const INITIAL_MAP = [
   [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
   [1,0,0,0,0,0,0,1,0,0,0,0,0,0,1],
   [1,0,1,1,0,1,0,1,0,1,0,1,1,0,1],
-  [1,0,0,0,0,0<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-    <path d="M4,16 A12,12 0 0,1 28,16 L28,28 L28,24 L23,28 L18,24 L14,28 L9,24 L4,28 Z" fill="red"/>
-    <circle cx="11" cy="14" r="3.5" fill="white"/>
-    <circle cx="21" cy="14" r="3.5" fill="white"/>
-    <circle cx="12" cy="14" r="1.8" fill="#111"/>
-    <circle cx="22" cy="14" r="1.8" fill="#111"/>
-  </svg>,0,0,0,0,0,0,0,0,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
   [1,0,1,1,0,1,1,1,1,1,0,1,1,0,1],
   [1,0,0,0,0,0,0,1,0,0,0,0,0,0,1],
   [1,1,1,1,0,1,2,2,2,1,0,1,1,1,1],
@@ -134,6 +129,48 @@ function drawMap() {
       }
     }
   }
+}
+
+function createGhost(col, row, animName, spriteSheet) {
+  const ghost = Sprite({
+    x: col * TILE_SIZE,
+    y: row * TILE_SIZE,
+    width: TILE_SIZE,
+    height: TILE_SIZE,
+    animations: { [animName]: spriteSheet.animations[animName] },
+    dx: 0,
+    dy: -GHOST_SPEED, // Empiezan saliendo hacia arriba
+    update() {
+      const isAligned = (this.x % TILE_SIZE === 0) && (this.y % TILE_SIZE === 0);
+      if (isAligned) {
+        const c = this.x / TILE_SIZE;
+        const r = this.y / TILE_SIZE;
+
+        const dirs = [
+          { dx: 0, dy: -GHOST_SPEED },
+          { dx: 0, dy: GHOST_SPEED },
+          { dx: -GHOST_SPEED, dy: 0 },
+          { dx: GHOST_SPEED, dy: 0 }
+        ];
+
+        // Filtrar direcciones transitables
+        const validDirs = dirs.filter(d => canMoveTo(c + Math.sign(d.dx), r + Math.sign(d.dy)));
+        // Evitar volver atrás a menos que sea un callejón sin salida
+        const nonReverseDirs = validDirs.filter(d => !(d.dx === -this.dx && d.dy === -this.dy));
+        const choices = nonReverseDirs.length > 0 ? nonReverseDirs : validDirs;
+
+        if (choices.length > 0) {
+          const chosen = choices[Math.floor(Math.random() * choices.length)];
+          this.dx = chosen.dx;
+          this.dy = chosen.dy;
+        }
+      }
+      this.advance();
+      this.currentAnimation.update();
+    }
+  });
+  ghost.playAnimation(animName);
+  return ghost;
 }
 
 // Iniciamos tras construir el SpriteSheet asíncrono
@@ -194,12 +231,23 @@ createGameSpriteSheet().then((spriteSheet) => {
 
   pacman.playAnimation('pacmanChomp');
 
+
+  const ghosts = [
+    createGhost(6, 7, 'ghostRed', spriteSheet),
+    createGhost(7, 7, 'ghostPink', spriteSheet),
+    createGhost(8, 7, 'ghostCyan', spriteSheet)
+  ];
+
+
   const loop = GameLoop({
     update() {
+      ghosts.forEach(g => g.update());
       pacman.update();
+
     },
     render() {
       drawMap();
+      ghosts.forEach(g => g.render());
       pacman.render();
     }
   });
