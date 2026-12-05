@@ -2,19 +2,28 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pac-Man con Kontra.js</title>
+    <title>Mini-juego con Kontra.js</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <div class="game-container">
-      <div id="hud">PUNTOS: 0 | VIDAS: 3</div>
-      <!-- El tamaño del canvas coincide con nuestra cuadrícula: 15 columnas x 15 filas de 32px -->
-      <canvas id="gameCanvas" width="480" height="480"></canvas>
+    <!-- Controles de entrada -->
+    <div class="controles">
+      <label for="cantidadAliens">Cantidad de aliens (N):</label>
+      <input type="number" id="cantidadAliens" value="5" min="1" max="50" />
+      <button id="btnIniciar">Iniciar Juego</button>
     </div>
 
-    <!-- Carga de Kontra.js sin bundlers -->
-    <script src="https://unpkg.com/kontra@10.0.2/kontra.min.js"></script>
-    <script src="game03.js"></script>
+    <!-- Escenario del juego -->
+    <canvas id="gameCanvas" width="600" height="400"></canvas>
+
+    <!-- Área de registro de eventos -->
+    <textarea
+      id="logEventos"
+      readonly
+      placeholder="Aquí aparecerán los eventos del juego..."
+    ></textarea>
+
+    <script src="https://unpkg.com/kontra@9.0.0/kontra.min.js"></script>
+    <script src="main.js"></script>
   </body>
 </html>
